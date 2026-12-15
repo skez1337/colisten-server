@@ -7,7 +7,7 @@ export default {
       return new Response("Not found", { status: 404 });
     }
 
-    const roomId = parts[1];
+    const roomId = parts[1].toUpperCase();
     const name = url.searchParams.get("name") || "Anonymous";
 
     const id = env.ROOMS.idFromName(roomId);
