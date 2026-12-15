@@ -8,8 +8,6 @@ export default {
     }
 
     const roomId = parts[1].toUpperCase();
-    const name = url.searchParams.get("name") || "Anonymous";
-
     const id = env.ROOMS.idFromName(roomId);
     const stub = env.ROOMS.get(id);
     return stub.fetch(request);
@@ -30,16 +28,19 @@ export class Room {
     const url = new URL(request.url);
     const name = url.searchParams.get("name") || "Anonymous";
     const userId = url.searchParams.get("userId");
-    
-    for (const [id, session] of this.sessions) {
-      if (session.userId === userId) {
-        try { session.ws.close(1000, "Reconnecting"); } catch {}
-        this.sessions.delete(id);
+
+    if (userId) {
+      for (const [id, session] of this.sessions) {
+        if (session.userId === userId) {
+          try { session.ws.close(1000, "Reconnecting"); } catch {}
+          this.sessions.delete(id);
+        }
       }
     }
+
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
-    
+
     const sessionId = crypto.randomUUID();
     this.sessions.set(sessionId, { ws: server, name, userId });
 
